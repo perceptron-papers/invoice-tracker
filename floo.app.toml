@@ -1,0 +1,26 @@
+[app]
+name = "perceptron-invoice-tracker"
+
+[[routes]]
+path = "/"
+access = "public"
+service = "web"
+
+[services.web]
+type = "web"
+path = "."
+port = 3000
+dev_command = "npm run dev"
+migrate_command = "node_modules/.bin/tsx scripts/migrate.ts"
+min_instances = 0
+
+[managed.default]
+type = "postgres"
+
+# Daily overdue scan: finds unpaid invoices whose due date has passed and
+# writes one alert row per invoice into overdue_alerts for the operator.
+[cron.overdue-scan]
+schedule = "30 6 * * *"
+command = "node_modules/.bin/tsx scripts/scan-overdue.ts"
+service = "web"
+timeout = 300
